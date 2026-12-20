@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard IoT ESP32</title>
+<style>
+  body { font-family: Arial, sans-serif; background:#0f172a; color:#fff; margin:0; padding:24px; }
+  h1 { text-align:center; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; max-width:900px; margin:auto; }
+  .card { background:#1e293b; border-radius:12px; padding:20px; text-align:center; }
+  .val { font-size:2.2rem; font-weight:bold; margin-top:8px; }
+  .on { color:#f87171; } .off { color:#4ade80; }
+  #status { text-align:center; margin-top:16px; color:#94a3b8; }
+</style>
+</head>
+<body>
+<h1>Dashboard ESP32 Realtime</h1>
+<div class="grid">
+  <div class="card">Suhu<div class="val" id="suhu">--</div></div>
+  <div class="card">Kelembapan<div class="val" id="hum">--</div></div>
+  <div class="card">Cahaya (LDR)<div class="val" id="cahaya">--</div></div>
+  <div class="card">PIR<div class="val" id="gerak">--</div></div>
+</div>
+<p id="status">Menunggu data...</p>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+  firebase.initializeApp({
+    apiKey: "AIzaSyAeIRgNcXBGHcDJatp20jpOsAyGn36nW6g",
+    databaseURL: "https://medis2-default-rtdb.asia-southeast1.firebasedatabase.app"
+  });
+
+  firebase.database().ref("lat3/minggu13/sensor").on("value", (snap) => {
+    const d = snap.val();
+    if (!d) return;
+    document.getElementById("suhu").textContent = d.suhu + " °C";
+    document.getElementById("hum").textContent = d.kelembapan + " %";
+    document.getElementById("cahaya").textContent = d.cahaya + " %";
+    const g = document.getElementById("gerak");
+    g.textContent = d.gerak ? "Gerakan!" : "Aman";
+    g.className = "val " + (d.gerak ? "on" : "off");
+    document.getElementById("status").textContent =
+      "Update terakhir: " + new Date().toLocaleTimeString();
+  });
+</script>
+</body>
+</html>
